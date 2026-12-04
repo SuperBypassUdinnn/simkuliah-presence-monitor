@@ -68,5 +68,14 @@ supabase db push --remote --dry-run
 └── README.md
 ```
 
+## Releases
+
+The git tag `v<version>` is the authoritative release marker, mirroring the
+version in `client/pubspec.yaml`; GitHub Releases attach the release APK.
+**Release APKs are built and attached locally, never from CI** — the build
+embeds the private dart-define env (Simkuliah NPM/password, FCM), which is
+never committed. GitHub Actions runs lint, test, and contract verification
+only.
+
 ## AI Agent Governance
 This project follows strict AI worker invariants documented in [`AGENTS.md`](AGENTS.md).

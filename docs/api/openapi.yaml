@@ -1,8 +1,12 @@
 openapi: 3.0.3
 info:
   title: simkuliah-presence-monitor API Specification
-  description: OpenAPI contracts for simkuliah-presence-monitor
-  version: 0.1.0
+  description: >
+    Backend gateway surface (FastAPI, mounted under /api/v1). Read-side data
+    flows to clients directly through Supabase (PostgREST + Realtime); these
+    endpoints cover health, device push registration, interactive presence
+    confirmation against Simkuliah, and signed notification-action webhooks.
+  version: 0.2.0
 servers:
   - url: http://localhost:8080/api/v1
     description: Local development environment
@@ -10,14 +14,108 @@ servers:
 paths:
   /health:
     get:
-      summary: Health check endpoint
+      summary: Poller and pipeline health snapshot
       responses:
         '200':
-          description: Service is healthy
+          description: Health snapshot (includes poller tick telemetry)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/StandardResponse'
+
+  /devices/register:
+    post:
+      summary: Register or refresh a device push token (FCM)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRegistration'
+      responses:
+        '200':
+          description: Device registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'
+
+  /devices/unregister:
+    post:
+      summary: Remove a device push token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRemoval'
+      responses:
+        '200':
+          description: Device unregistered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'
+
+  /presence/confirm:
+    post:
+      summary: Confirm attendance against Simkuliah for one meeting
+      description: >
+        Verifies the live Simkuliah attendance card, submits the confirmation,
+        and updates Supabase only on success. Maps domain errors to HTTP
+        status codes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresenceConfirmRequest'
+      responses:
+        '200':
+          description: Confirmation result from the presence confirmer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'
+        '4xx':
+          description: Domain error (invalid meeting, closed window, Simkuliah rejection)
+
+  /webhook/action:
+    post:
+      summary: Signed notification action callback
+      description: >
+        Executes a presensi/override action authorized by an X-Action-Token
+        signed token dispatched with the notification.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRequest'
+      responses:
+        '200':
+          description: Action executed
+        '4xx':
+          description: Invalid token, unknown action, or stale meeting
+
+  /webhook/ntfy/{action}:
+    post:
+      summary: ntfy-transport variant of the action callback
+      parameters:
+        - name: action
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRequest'
+      responses:
+        '200':
+          description: Action executed
 
 components:
   schemas:
@@ -32,6 +130,7 @@ components:
           example: OK
         data:
           type: object
+          nullable: true
     ErrorResponse:
       type: object
       properties:
@@ -41,3 +140,50 @@ components:
         message:
           type: string
           example: An unexpected error occurred
+    DeviceRegistration:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          maxLength: 4096
+        platform:
+          type: string
+          enum: [android, ios, web]
+          default: android
+    DeviceRemoval:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          maxLength: 4096
+    PresenceConfirmRequest:
+      type: object
+      required: [meeting_id]
+      properties:
+        meeting_id:
+          type: integer
+    ActionRequest:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          example: confirm_presence
+        schedule_id:
+          type: integer
+          nullable: true
+        meeting_no:
+          type: integer
+          nullable: true
+        meeting_id:
+          type: integer
+          nullable: true
+        override_type:
+          type: string
+          nullable: true
+          example: izin
+        note:
+          type: string
+          default: ''

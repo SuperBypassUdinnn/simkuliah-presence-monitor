@@ -31,6 +31,7 @@ Canonical repository governance contract for OpenCode and Antigravity AI agents.
 - Mobile/Desktop (Flutter): `flutter analyze --no-pub`, `dart format --output=none --set-exit-if-changed .`
 - Automated Pipeline Gate: `python3 scripts/verify_pipeline.py --fast` (fast iterations) or `python3 scripts/verify_pipeline.py` (full pre-PR)
 - Backlog Parity Gate: `python3 scripts/sync_backlog_status.py --check`
+- Documentation Drift Gate: `python3 scripts/doc_drift_check.py --check` (wired into the pipeline; contract map in `docs/contracts/doc-contracts.json`)
 
 ## Architectural & Behavioral Governance
 
@@ -58,10 +59,12 @@ Canonical repository governance contract for OpenCode and Antigravity AI agents.
 ## Git & Operational Constraints
 
 1. **Strictly No Uninstructed Commits/Pushes**: AI workers must never create Git commits, push branches, or open Pull Requests unless specifically commanded by the user in the current turn.
-2. **Concise Plain-Text Commit Messages vs Rich Detailed PRs**:
+2. **Pre-Commit Two-Axis Code Review**: before committing implementation changes (executable code, scripts, hooks, tests, CI workflows, runtime configuration) or technical contract documents (`AGENTS.md`, `CODING_STANDARDS.md`, `docs/api/**`, `docs/DATABASE_SCHEMA.md`, `docs/contracts/doc-contracts.json`, `docs/decisions/**`), run the two-axis review defined in `.agents/skills/code-review/SKILL.md`: **Standards** against `CODING_STANDARDS.md` + `.agents/rules/`, and **Spec** against the governing `.planning/` plan, `docs/backlog/features/` log, or originating instruction. Resolve every blocking finding first; note the review outcome in the PR description.
+3. **No Release-APK Builds on GitHub (Private Env)**: the release APK embeds the private dart-define env (Simkuliah NPM and password, FCM configuration). GitHub CI must never build, sign, or publish release APKs, and the `.env` files must never be committed — build and attach release APKs locally only. CI stays limited to lint, test, and contract verification.
+4. **Concise Plain-Text Commit Messages vs Rich Detailed PRs**:
    - **Commit Messages**: Keep commit messages short, concise, and focused. Follow Conventional Commits (`<type>(<scope>): <subject>`) with an optional brief 1-3 line plain-text explanation of WHY. Never use Markdown formatting (no `#`, `**`, code fences) in commit messages.
    - **Pull Request Descriptions**: Place comprehensive breakdowns (problem context, architectural rationale, component updates, verification matrix) in the PR description where rich GitHub Flavored Markdown is supported.
-3. **Exclude Local Tooling from PRs & Commits**: Never include status, checkboxes, or verification logs for developer-side indexing tools (like `codegraph sync`) in commit messages or PR descriptions.
-4. **Language Policy**:
+5. **Exclude Local Tooling from PRs & Commits**: Never include status, checkboxes, or verification logs for developer-side indexing tools (like `codegraph sync`) in commit messages or PR descriptions.
+6. **Language Policy**:
    - All written code, repository artifacts, documentation, and agent task files must be authored in formal **technical English**.
    - Interactive chat dialogue adapts to the user's conversational preference.

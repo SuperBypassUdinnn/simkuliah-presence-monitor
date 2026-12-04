@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""verify_pipeline.py - Automated multi-stack quality verification runner for simkuliah-presence-monitor."""
+"""verify_pipeline.py - Automated multi-stack quality verification runner.
+
+Purpose: Single objective quality gate for the repository, used by the
+pre-commit hook and CI.
+Data & Logic Flow: Runs ruff and pytest for the backend and flutter
+analyze/format plus the Dart test suite for the client, then the
+documentation drift gate, and exits non-zero when any check fails.
+Key Components: run_check, main
+"""
 
 from __future__ import annotations
 
@@ -8,6 +16,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
 
 failures = 0
 
@@ -58,6 +68,14 @@ def main() -> int:
     ):
         pytest_cmd = [pytest_bin, "-q"] if not fast_mode else [pytest_bin, "-q", "-m", "not slow"]
         run_check(pytest_cmd, cwd=Path("backend"), name="pytest (backend)")
+
+    # Documentation drift gate: governing docs must stay in sync with the
+    # code they describe (contract map in docs/contracts/doc-contracts.json).
+    if (ROOT / "scripts" / "doc_drift_check.py").exists():
+        run_check(
+            [sys.executable, "scripts/doc_drift_check.py", "--check"],
+            name="doc drift check",
+        )
 
     # Flutter checks
     # Vendored third-party packages (client/third_party) are upstream code;
