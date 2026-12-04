@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_notification.dart';
 import '../../core/error_message.dart';
+import '../../core/course_name_case.dart';
 import '../../models/schedule_customization_model.dart';
 import '../../services/presence_service.dart';
 
@@ -253,7 +254,7 @@ class _ScheduleCustomizationDialogState
               ),
               const SizedBox(height: 4),
               Text(
-                '${widget.courseName} (${widget.courseCode})',
+                '${courseTitleCase(widget.courseName)} (${widget.courseCode})',
                 style: TextStyle(
                   color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                   fontSize: 13,
@@ -456,7 +457,7 @@ class _ScheduleCustomizationDialogState
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text(
-                  'Presensi Otomatis (Auto-Absen)',
+                  'Absen Otomatis',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: const Text(

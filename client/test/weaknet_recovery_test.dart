@@ -182,7 +182,7 @@ void main() {
             await Future<void>.delayed(const Duration(milliseconds: 100));
             await tester.pump();
             if (find
-                .textContaining('KECERDASAN ARTIFISIAL')
+                .textContaining('Kecerdasan Artifisial')
                 .evaluate()
                 .isNotEmpty) {
               loadedCourse = true;
@@ -220,7 +220,7 @@ void main() {
             await Future<void>.delayed(const Duration(milliseconds: 100));
             await tester.pump();
             if (find
-                .textContaining('KECERDASAN ARTIFISIAL')
+                .textContaining('Kecerdasan Artifisial')
                 .evaluate()
                 .isNotEmpty) {
               loadedMatrix = true;

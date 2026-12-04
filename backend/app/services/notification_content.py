@@ -35,6 +35,26 @@ ACTIONABLE_STATES = frozenset(
 )
 
 
+def _title_case_course(name: str) -> str:
+    """Render an ALL-CAPS Simkuliah course name in title case.
+
+    Simkuliah publishes course names uppercased ("PRAKTIKUM BIG DATA"), which
+    wastes space in notification titles. Words containing digits (course
+    codes like ``SINF6087``) and words with internal capitals ("IoT") are kept
+    verbatim so codes and abbreviations survive.
+    """
+
+    def _case_word(word: str) -> str:
+        if any(ch.isdigit() for ch in word):
+            return word
+        is_all_caps = word.upper() == word and word.lower() != word
+        if not is_all_caps and any(ch.isupper() for ch in word[1:]):
+            return word
+        return word[:1].upper() + word[1:].lower()
+
+    return " ".join(_case_word(word) for word in name.split())
+
+
 def course_label(context: dict) -> str:
     """Course name first, code second: the code alone is hard to read.
 
@@ -42,7 +62,7 @@ def course_label(context: dict) -> str:
     distinguishable while staying short enough for a title.
     """
     course_code = context.get("course_code", "")
-    course_name = context.get("course_name", "")
+    course_name = _title_case_course(context.get("course_name", ""))
     label = course_name or course_code or "Kelas"
     if course_name and course_code and course_code not in course_name:
         label = f"{course_name} ({course_code})"

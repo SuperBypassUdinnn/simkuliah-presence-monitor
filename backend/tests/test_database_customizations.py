@@ -13,7 +13,7 @@ from app.core.database import DatabaseRepository
 
 
 @pytest.mark.asyncio
-async def test_resolve_effective_customization_prefers_meeting_over_schedule():
+async def test_resolve_effective_customization_merges_meeting_over_schedule():
     repo = DatabaseRepository(client=MagicMock())
     mock_data = [
         {
@@ -21,22 +21,38 @@ async def test_resolve_effective_customization_prefers_meeting_over_schedule():
             "schedule_id": 10,
             "meeting_id": None,
             "time_offset_minutes": 15,
+            "custom_day_of_week": 4,
             "auto_presence_enabled": False,
+            "reminder_lead_minutes": 10,
         },
+        # Per-meeting auto-absen row: only sets the toggle, all timing
+        # columns carry column defaults that must not mask the course-level
+        # timing (the v1.2.0 duplicate-notification bug).
         {
             "id": 2,
             "schedule_id": 10,
             "meeting_id": 50,
-            "time_offset_minutes": 30,
+            "time_offset_minutes": 0,
+            "custom_day_of_week": None,
             "auto_presence_enabled": True,
+            "reminder_lead_minutes": None,
         },
     ]
     repo.get_schedule_customizations = MagicMock(return_value=mock_data)
 
     eff = await repo.resolve_effective_customization(schedule_id=10, meeting_id=50)
     assert eff is not None
-    assert eff["time_offset_minutes"] == 30
+    # Meeting-level toggle wins; course-level timing survives the merge.
     assert eff["auto_presence_enabled"] is True
+    assert eff["time_offset_minutes"] == 15
+    assert eff["custom_day_of_week"] == 4
+    assert eff["reminder_lead_minutes"] == 10
+
+    # A meeting-level row that actually sets timing still wins per field.
+    mock_data[1]["time_offset_minutes"] = 30
+    eff = await repo.resolve_effective_customization(schedule_id=10, meeting_id=50)
+    assert eff["time_offset_minutes"] == 30
+    assert eff["custom_day_of_week"] == 4
 
     eff_sched = await repo.resolve_effective_customization(schedule_id=10, meeting_id=99)
     assert eff_sched is not None

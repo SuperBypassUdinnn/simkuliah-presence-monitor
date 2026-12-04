@@ -171,8 +171,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Rabu'), findsOneWidget);
-    expect(find.text('Mulai 10:00'), findsOneWidget);
-    expect(find.text('Selesai 11:40'), findsOneWidget);
+    expect(find.text('10:00'), findsOneWidget);
+    expect(find.text('11:40'), findsOneWidget);
   });
 
   testWidgets('per-course reminder override chip reflects the stored value', (
@@ -252,22 +252,22 @@ void main() {
 
     // Both courses are visible with the default "Semua" filter.
     expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
-    expect(find.text('PRAKTIKUM KEAMANAN SIBER'), findsOneWidget);
+    expect(find.text('Praktikum Keamanan Siber'), findsOneWidget);
 
     await tester.tap(find.text('Praktikum'));
     await tester.pumpAndSettle();
-    expect(find.text('PRAKTIKUM KEAMANAN SIBER'), findsOneWidget);
+    expect(find.text('Praktikum Keamanan Siber'), findsOneWidget);
     expect(find.text('Kecerdasan Artifisial'), findsNothing);
 
     await tester.tap(find.text('Teori'));
     await tester.pumpAndSettle();
     expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
-    expect(find.text('PRAKTIKUM KEAMANAN SIBER'), findsNothing);
+    expect(find.text('Praktikum Keamanan Siber'), findsNothing);
 
     await tester.tap(find.text('Semua'));
     await tester.pumpAndSettle();
     expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
-    expect(find.text('PRAKTIKUM KEAMANAN SIBER'), findsOneWidget);
+    expect(find.text('Praktikum Keamanan Siber'), findsOneWidget);
   });
 
   testWidgets('course search narrows the list and can be cleared', (
@@ -282,14 +282,14 @@ void main() {
     // Case-insensitive name search.
     await tester.enterText(find.byType(TextField), 'keamanan');
     await tester.pumpAndSettle();
-    expect(find.text('PRAKTIKUM KEAMANAN SIBER'), findsOneWidget);
+    expect(find.text('Praktikum Keamanan Siber'), findsOneWidget);
     expect(find.text('Kecerdasan Artifisial'), findsNothing);
 
     // The suffix clear button restores the full list.
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
     expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
-    expect(find.text('PRAKTIKUM KEAMANAN SIBER'), findsOneWidget);
+    expect(find.text('Praktikum Keamanan Siber'), findsOneWidget);
   });
 
   testWidgets(

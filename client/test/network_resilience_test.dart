@@ -119,11 +119,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.text('KECERDASAN ARTIFISIAL'), findsOneWidget);
+      expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
 
       hung.completeError(TimeoutException('stale timeout'));
       await tester.pumpAndSettle();
-      expect(find.text('KECERDASAN ARTIFISIAL'), findsOneWidget);
+      expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
     },
   );
 
@@ -143,7 +143,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.text('KECERDASAN ARTIFISIAL'), findsOneWidget);
+      expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
     },
   );
 

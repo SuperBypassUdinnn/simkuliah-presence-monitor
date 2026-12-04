@@ -220,3 +220,88 @@ def test_calculate_next_poll_interval_clamps_reminder():
     # The normal pre-class window at 7:50 would be 20 mins (1200s).
     # But reminder is at 7:45 (15 mins = 900s), so interval must clamp to 900s!
     assert interval == 900
+
+
+@pytest.mark.asyncio
+async def test_poller_suppresses_notifications_when_class_moved_to_other_day(
+    poller_deps,
+):
+    """A day move (custom_day_of_week) silences notifications on the portal day.
+
+    The Simkuliah today page still lists a moved course on its original
+    weekday; firing the state machine there produced the duplicate,
+    wrong-hour notifications reported on v1.2.0.
+    """
+    deps = poller_deps
+    deps["repo"].resolve_schedule_id = AsyncMock(return_value=10)
+    deps["repo"].resolve_meeting_id = AsyncMock(return_value=50)
+    # Portal day Monday (2026-11-16), class moved to Wednesday (3 = Rabu).
+    deps["repo"].resolve_effective_customization = AsyncMock(
+        return_value={
+            "auto_presence_enabled": False,
+            "custom_day_of_week": 3,
+            "time_offset_minutes": 0,
+        }
+    )
+    poller = AdaptivePoller(
+        client=deps["client"],
+        repo=deps["repo"],
+        dispatcher=deps["dispatcher"],
+        scheduler=deps["scheduler"],
+    )
+
+    item = _make_item()  # 08:00 - 09:40, active window at 08:05
+    meeting_status = ParsedMeetingStatus(
+        schedule_id=123,
+        meeting_number=1,
+        is_open=False,
+        is_student_present=False,
+    )
+
+    with (
+        patch("app.services.poller.parse_daily_schedule", return_value=[item]),
+        patch.object(poller, "_sync_meetings_from_today", new_callable=AsyncMock),
+        patch.object(poller, "_fetch_meeting_status", return_value=meeting_status),
+        patch("app.services.poller.naive_wib_now", return_value=datetime(2026, 11, 16, 8, 5)),
+    ):
+        await poller._run_tick()
+        deps["dispatcher"].dispatch.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_poller_notifies_when_custom_day_matches_today(poller_deps):
+    deps = poller_deps
+    deps["repo"].resolve_schedule_id = AsyncMock(return_value=10)
+    deps["repo"].resolve_meeting_id = AsyncMock(return_value=50)
+    # custom_day_of_week = 1 (Senin) matches the portal Monday.
+    deps["repo"].resolve_effective_customization = AsyncMock(
+        return_value={
+            "auto_presence_enabled": False,
+            "custom_day_of_week": 1,
+            "time_offset_minutes": 0,
+        }
+    )
+    poller = AdaptivePoller(
+        client=deps["client"],
+        repo=deps["repo"],
+        dispatcher=deps["dispatcher"],
+        scheduler=deps["scheduler"],
+    )
+
+    item = _make_item()
+    meeting_status = ParsedMeetingStatus(
+        schedule_id=123,
+        meeting_number=1,
+        is_open=False,
+        is_student_present=False,
+    )
+
+    with (
+        patch("app.services.poller.parse_daily_schedule", return_value=[item]),
+        patch.object(poller, "_sync_meetings_from_today", new_callable=AsyncMock),
+        patch.object(poller, "_fetch_meeting_status", return_value=meeting_status),
+        patch("app.services.poller.naive_wib_now", return_value=datetime(2026, 11, 16, 8, 5)),
+    ):
+        await poller._run_tick()
+        deps["dispatcher"].dispatch.assert_called_once()
+        assert deps["dispatcher"].dispatch.call_args[0][0] == NotificationLevel.CLASS_STARTED

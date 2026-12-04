@@ -43,7 +43,7 @@ void main() {
     // Effective time should reflect +60m = 09:00 - 10:40
     expect(find.textContaining('09:00 - 10:40'), findsOneWidget);
     // Auto-presence toggle should be visible
-    expect(find.text('Auto-Absen Pertemuan Ini'), findsOneWidget);
+    expect(find.text('Absen Otomatis Pertemuan Ini'), findsOneWidget);
   });
 
   testWidgets('renders auto-absen toggle and reflects state', (tester) async {
@@ -64,7 +64,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Auto-Absen Pertemuan Ini'), findsOneWidget);
+    expect(find.text('Absen Otomatis Pertemuan Ini'), findsOneWidget);
     final switchFinder = find.byType(Switch);
     expect(switchFinder, findsOneWidget);
     final switchWidget = tester.widget<Switch>(switchFinder);
@@ -101,7 +101,7 @@ void main() {
     final autoPresenceRow = tester.getSize(
       find
           .ancestor(
-            of: find.text('Auto-Absen Pertemuan Ini'),
+            of: find.text('Absen Otomatis Pertemuan Ini'),
             matching: find.byType(Container),
           )
           .first,

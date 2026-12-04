@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_notification.dart';
+import '../../core/course_name_case.dart';
 import '../../core/error_message.dart';
 import '../../core/override_style.dart';
 import '../../models/meeting_model.dart';
@@ -191,7 +192,10 @@ class MeetingGridTile extends StatelessWidget {
               child: SingleChildScrollView(
                 child: ListBody(
                   children: [
-                    _detailRow('Mata Kuliah', meeting.courseName),
+                    _detailRow(
+                      'Mata Kuliah',
+                      courseTitleCase(meeting.courseName),
+                    ),
                     if (meeting.courseCode.isNotEmpty)
                       _detailRow(
                         'Kode & Kelas',
@@ -358,8 +362,11 @@ class MeetingGridTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Narrow label column: values are usually longer than labels, so
+          // the value side keeps the width; a long label ("Status
+          // Kehadiran") simply wraps to two lines.
           SizedBox(
-            width: 120,
+            width: 88,
             child: Text(
               label,
               style: const TextStyle(
