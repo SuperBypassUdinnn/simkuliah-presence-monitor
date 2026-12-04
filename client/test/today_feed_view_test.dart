@@ -85,7 +85,7 @@ void main() {
       findsOneWidget,
     );
     // The feed itself still renders its meetings below the banner.
-    expect(find.text('KECERDASAN ARTIFISIAL'), findsOneWidget);
+    expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
   });
 
   testWidgets('no banner when the backend and Simkuliah are healthy', (
@@ -108,7 +108,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('KECERDASAN ARTIFISIAL'), findsOneWidget);
+    expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
     expect(
       find.textContaining('Sinkronisasi ke Simkuliah tertunda'),
       findsNothing,
@@ -216,7 +216,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Default lens is the presence feed.
-    expect(find.text('KECERDASAN ARTIFISIAL'), findsOneWidget);
+    expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
     expect(find.text('Hari ini'), findsNothing);
 
     // Switch to the weekly class-entry timetable.
@@ -230,16 +230,36 @@ void main() {
     expect(find.text('Basis Data'), findsOneWidget);
     // Today's section carries the badge.
     expect(find.text('Hari ini'), findsOneWidget);
-    // The effective window honors the +15m course offset.
-    expect(find.textContaining('08:15 - 09:55 WIB'), findsOneWidget);
-    expect(find.textContaining('(Portal: 08:00 - 09:40)'), findsOneWidget);
+    // The effective window honors the +15m course offset; the portal
+    // window sits on its own line beneath it (same day, different times).
+    expect(find.text('08:15 - 09:55 WIB'), findsOneWidget);
+    expect(find.text('Portal: 08:00 - 09:40'), findsOneWidget);
+    // Basis Data keeps the original schedule, so the portal line is short.
+    expect(find.text('Portal: Sama'), findsOneWidget);
 
     // Switching back restores the presence feed.
     await tester.tap(find.text('Absen'));
     await tester.pumpAndSettle();
-    expect(find.text('KECERDASAN ARTIFISIAL'), findsOneWidget);
+    expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
     expect(find.text('Matematika Diskrit'), findsNothing);
   });
+}
+
+/// ISO date of next Monday: the Basis Data fixture must stay upcoming or
+/// the finished-course filter would drop it from the weekly view.
+String _nextMondayIso() {
+  final now = DateTime.now();
+  var date = DateTime(
+    now.year,
+    now.month,
+    now.day,
+  ).add(const Duration(days: 1));
+  while (date.weekday != DateTime.monday) {
+    date = date.add(const Duration(days: 1));
+  }
+  return '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 }
 
 /// Fake service serving both the presence feed and the semester schedules
@@ -254,6 +274,16 @@ class _FakeWeeklyPresenceService extends PresenceService {
     required DateTime today,
   }) async {
     return [_meeting(1, 'KECERDASAN ARTIFISIAL')];
+  }
+
+  @override
+  Future<List<ScheduleCustomizationModel>> fetchCustomizations(
+    List<int> scheduleIds,
+  ) async {
+    // Course-level (meeting_id null) +15m offset on Matematika Diskrit.
+    return [
+      const ScheduleCustomizationModel(scheduleId: 1, timeOffsetMinutes: 15),
+    ];
   }
 
   @override
@@ -297,7 +327,8 @@ class _FakeWeeklyPresenceService extends PresenceService {
             id: 201,
             courseName: 'Basis Data',
             meetingNumber: 1,
-            meetingDate: '2026-01-05',
+            // Next Monday so the course never counts as finished.
+            meetingDate: _nextMondayIso(),
             simkuliahStatus: 'pending',
             isPresenceOpen: false,
           ),

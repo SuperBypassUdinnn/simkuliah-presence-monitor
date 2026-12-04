@@ -135,16 +135,36 @@ class PresenceService {
   ) {
     if (scheduleId == null) return null;
     ScheduleCustomizationModel? courseLevel;
+    ScheduleCustomizationModel? meetingLevel;
     for (final c in customizations) {
       if (c.scheduleId != scheduleId) continue;
-      if (meetingId != null && c.meetingId == meetingId) {
-        return c; // Meeting-level takes absolute precedence
+      if (meetingId != null &&
+          c.meetingId == meetingId &&
+          meetingLevel == null) {
+        meetingLevel = c;
       }
       if (c.meetingId == null && courseLevel == null) {
         courseLevel = c;
       }
     }
-    return courseLevel;
+    final base = courseLevel;
+    final overlay = meetingLevel;
+    if (base == null) return overlay;
+    if (overlay == null) return base;
+    // Field-wise merge: per-meeting auto-absen rows only set the toggle, so
+    // returning them verbatim would drop the course-level timing (custom
+    // times, offset, moved day) and the feed would show raw portal times.
+    return base.copyWith(
+      timeOffsetMinutes: overlay.timeOffsetMinutes != 0
+          ? overlay.timeOffsetMinutes
+          : null,
+      customDayOfWeek: overlay.customDayOfWeek,
+      customStartTime: overlay.customStartTime,
+      customEndTime: overlay.customEndTime,
+      autoPresenceEnabled: overlay.autoPresenceEnabled,
+      reminderLeadMinutes: overlay.reminderLeadMinutes,
+      reminderEnabled: overlay.reminderEnabled,
+    );
   }
 
   /// Fetch the full semester schedule matrix with all nested meetings and

@@ -31,6 +31,46 @@ _TABLE_SCHEDULE_CUSTOMIZATIONS = "schedule_customizations"
 # Maximum number of attempts for an intermittent database call.
 _MAX_RETRIES = 3
 
+# Fields a meeting-level customization row may override from the course-level
+# row. Timing keys are only overlaid when actually set (their column defaults
+# 0 / NULL must not mask course-level timing); the per-meeting toggle keys win
+# with any non-NULL value, including an explicit ``False``.
+_MEETING_TIMING_KEYS = (
+    "custom_start_time",
+    "custom_end_time",
+    "time_offset_minutes",
+    "custom_day_of_week",
+    "reminder_lead_minutes",
+    "reminder_enabled",
+)
+_MEETING_TOGGLE_KEYS = ("auto_presence_enabled",)
+
+
+def _merge_customizations(
+    course_row: dict[str, Any] | None,
+    meeting_row: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Merge a course-level and a meeting-level customization row.
+
+    The course-level row is the base; the meeting-level row overlays only the
+    fields it actually sets. Either side may be ``None``.
+    """
+    if meeting_row is None:
+        return course_row
+    if course_row is None:
+        return meeting_row
+
+    merged = dict(course_row)
+    for key in _MEETING_TIMING_KEYS:
+        value = meeting_row.get(key)
+        if value:
+            merged[key] = value
+    for key in _MEETING_TOGGLE_KEYS:
+        value = meeting_row.get(key)
+        if value is not None:
+            merged[key] = value
+    return merged
+
 
 class DatabaseRepository:
     """Async wrapper over the Supabase client with retry logic.
@@ -602,21 +642,26 @@ class DatabaseRepository:
     ) -> dict[str, Any] | None:
         """Resolve the effective customization for a schedule.
 
-        Meeting-level customizations (``meeting_id`` set) take precedence over
-        schedule-level ones (``meeting_id`` is NULL). Falls back to ``None``
-        when no customization exists for the schedule.
+        Meeting-level rows (``meeting_id`` set) overlay schedule-level ones
+        (``meeting_id`` is NULL) field by field instead of replacing them:
+        per-meeting rows written by the auto-presence toggle carry only
+        ``auto_presence_enabled``, so returning such a row verbatim used to
+        discard the course-level timing (custom times, offset, moved day) and
+        the poller evaluated the lecture window at the raw portal times.
+        Falls back to ``None`` when no customization exists for the schedule.
         """
         rows = self.get_schedule_customizations([schedule_id])
         if inspect.isawaitable(rows):
             rows = await rows
 
-        best: dict[str, Any] | None = None
+        course_row: dict[str, Any] | None = None
+        meeting_row: dict[str, Any] | None = None
         for row in rows:
             if row.get("schedule_id") != schedule_id:
                 continue
             row_meeting_id = row.get("meeting_id")
             if meeting_id is not None and row_meeting_id == meeting_id:
-                return row
-            if row_meeting_id is None and best is None:
-                best = row
-        return best
+                meeting_row = row
+            if row_meeting_id is None and course_row is None:
+                course_row = row
+        return _merge_customizations(course_row, meeting_row)

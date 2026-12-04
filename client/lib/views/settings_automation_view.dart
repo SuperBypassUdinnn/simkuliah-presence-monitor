@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/app_notification.dart';
+import '../core/course_name_case.dart';
 import '../core/error_message.dart';
 import '../core/load_epoch_guard.dart';
 import '../core/refresh_bus.dart';
@@ -218,7 +219,7 @@ class _SettingsAutomationViewState extends State<SettingsAutomationView> {
       if (mounted) {
         AppNotification.show(
           context,
-          title: 'Gagal Mengubah Auto-Absen',
+          title: 'Gagal Mengubah Absen Otomatis',
           message: friendlyErrorMessage(error),
           color: Colors.red.shade600,
           icon: Icons.error_outline,
@@ -776,7 +777,7 @@ class _SettingsAutomationViewState extends State<SettingsAutomationView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              schedule.courseName,
+              courseTitleCase(schedule.courseName),
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
@@ -920,23 +921,30 @@ class _SettingsAutomationViewState extends State<SettingsAutomationView> {
                       );
                     },
                   ),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.schedule, size: 16),
-                    label: Text(
-                      'Mulai '
-                      '${_shortTime(cust?.customStartTime ?? schedule.startTime)}',
+                  OutlinedButton(
+                    // Label carries the time only so both pickers fit on one
+                    // row next to the day dropdown on a phone screen.
+                    style: OutlinedButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                     ),
                     onPressed: () =>
                         unawaited(_pickAbsoluteTime(schedule, isStart: true)),
+                    child: Text(
+                      _shortTime(cust?.customStartTime ?? schedule.startTime),
+                    ),
                   ),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.schedule, size: 16),
-                    label: Text(
-                      'Selesai '
-                      '${_shortTime(cust?.customEndTime ?? schedule.endTime)}',
+                  Text('-', style: TextStyle(color: Colors.grey.shade600)),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                     ),
                     onPressed: () =>
                         unawaited(_pickAbsoluteTime(schedule, isStart: false)),
+                    child: Text(
+                      _shortTime(cust?.customEndTime ?? schedule.endTime),
+                    ),
                   ),
                 ],
               ),
@@ -1104,9 +1112,16 @@ class _AutoPresenceMeetingsDialogState
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Text(
+            'Absen Otomatis',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 2),
           Text(
-            'Auto-Absen — ${widget.schedule.courseName}',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            // Course name on its own line so the title never becomes one
+            // long em-dash-glued string on a phone screen.
+            courseTitleCase(widget.schedule.courseName),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(

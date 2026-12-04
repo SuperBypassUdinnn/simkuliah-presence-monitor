@@ -250,7 +250,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
-    expect(find.text('PRAKTIKUM JARINGAN'), findsOneWidget);
+    expect(find.text('Praktikum Jaringan'), findsOneWidget);
 
     // Rapid filter chip churn.
     for (var i = 0; i < 10; i++) {
@@ -262,7 +262,7 @@ void main() {
     await tester.tap(find.text('Semua'));
     await tester.pumpAndSettle();
     expect(find.text('Kecerdasan Artifisial'), findsOneWidget);
-    expect(find.text('PRAKTIKUM JARINGAN'), findsOneWidget);
+    expect(find.text('Praktikum Jaringan'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

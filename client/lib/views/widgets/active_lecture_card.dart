@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_notification.dart';
+import '../../core/course_name_case.dart';
 import '../../core/error_message.dart';
 import '../../core/override_style.dart';
 import '../../models/meeting_model.dart';
@@ -82,7 +83,9 @@ class _ActiveLectureCardState extends State<ActiveLectureCard> {
       if (mounted) {
         AppNotification.show(
           context,
-          title: value ? 'Auto-Absen Aktif' : 'Auto-Absen Dinonaktifkan',
+          title: value
+              ? 'Absen Otomatis Aktif'
+              : 'Absen Otomatis Dinonaktifkan',
           message: value
               ? 'Presensi pertemuan ke-${widget.meeting.meetingNumber} akan otomatis dikonfirmasi begitu dosen membuka absensi.'
               : 'Presensi otomatis untuk pertemuan ini dinonaktifkan.',
@@ -97,7 +100,7 @@ class _ActiveLectureCardState extends State<ActiveLectureCard> {
         setState(() => _autoPresence = prev);
         AppNotification.show(
           context,
-          title: 'Gagal Mengubah Auto-Absen',
+          title: 'Gagal Mengubah Absen Otomatis',
           message: friendlyErrorMessage(error),
           color: Colors.red.shade600,
           icon: Icons.error_outline,
@@ -396,7 +399,7 @@ class _ActiveLectureCardState extends State<ActiveLectureCard> {
       // If auto-absen was enabled, it was most likely the one that submitted
       // the attendance; show a distinct "berhasil" message.
       if (_autoPresence) {
-        return 'Auto-Absen berhasil: kehadiran tercatat otomatis di Simkuliah';
+        return 'Absen Otomatis berhasil: kehadiran tercatat otomatis di Simkuliah';
       }
       return 'Tidak diperlukan: presensi sudah tercatat di Simkuliah';
     }
@@ -647,7 +650,7 @@ class _ActiveLectureCardState extends State<ActiveLectureCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.meeting.courseName,
+                        courseTitleCase(widget.meeting.courseName),
                         style: Theme.of(context).textTheme.titleLarge
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
@@ -729,7 +732,7 @@ class _ActiveLectureCardState extends State<ActiveLectureCard> {
                               ),
                               const SizedBox(width: 2),
                               Text(
-                                'Auto-Absen',
+                                'Absen Otomatis',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -815,7 +818,7 @@ class _ActiveLectureCardState extends State<ActiveLectureCard> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Auto-Absen Pertemuan Ini',
+                              'Absen Otomatis Pertemuan Ini',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: _autoPresence

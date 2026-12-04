@@ -21,7 +21,7 @@ void main() {
     );
 
     expect(find.text('Sesuaikan Jadwal & Automasi'), findsOneWidget);
-    expect(find.text('Presensi Otomatis (Auto-Absen)'), findsOneWidget);
+    expect(find.text('Absen Otomatis'), findsOneWidget);
     expect(find.text('Relatif'), findsOneWidget);
     expect(find.text('Pindah Jadwal'), findsOneWidget);
   });

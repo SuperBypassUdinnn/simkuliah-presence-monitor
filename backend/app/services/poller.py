@@ -541,6 +541,17 @@ class AdaptivePoller:
                 bool(customization.get("auto_presence_enabled")) if customization else False
             )
 
+            # A course-level day move (custom_day_of_week) re-anchors the
+            # class to another weekday, but the Simkuliah today page still
+            # lists the course on its original portal day. Evaluating the
+            # state machine there fired reminders and window alerts on a day
+            # the class does not happen — the duplicate, wrong-hour
+            # notifications reported on v1.2.0. Keep the auto-presence action
+            # (it only triggers when a live card is genuinely open) but
+            # suppress the scheduled notification escalation.
+            custom_dow = customization.get("custom_day_of_week") if customization else None
+            class_moved_away = custom_dow is not None and int(custom_dow) - 1 != now.weekday()
+
             meeting_key: int | str = schedule_id if schedule_id is not None else item.course_code
             last_level = self._last_levels.get(meeting_key)
             if last_level is None and meeting_id is not None:
@@ -580,6 +591,8 @@ class AdaptivePoller:
                         exc,
                     )
                     state = NotificationLevel.AUTO_PRESENCE_FAILED
+            elif class_moved_away:
+                state = None
             else:
                 state = evaluate_notification_state(
                     now=now,

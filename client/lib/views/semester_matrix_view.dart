@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/course_name_case.dart';
 import '../core/load_epoch_guard.dart';
 import '../core/refresh_bus.dart';
 import '../models/meeting_model.dart';
@@ -251,7 +252,7 @@ class _SemesterMatrixViewState extends State<SemesterMatrixView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  course.courseName,
+                  courseTitleCase(course.courseName),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
