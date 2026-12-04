@@ -1,8 +1,10 @@
 """Pytest configuration for the Simkuliah presence monitor backend.
 
-Provides dummy application settings so the FastAPI app (and its module-level
-import of ``app.config.settings`` via the webhooks router) can be imported
-without real deployment credentials.
+Purpose: Make the FastAPI app importable in test environments.
+Data & Logic Flow: Provides dummy application settings so the module-level
+import of ``app.config.settings`` (via the webhooks router) succeeds without
+real deployment credentials.
+Key Components: module-level pytest configuration hooks
 """
 
 from __future__ import annotations

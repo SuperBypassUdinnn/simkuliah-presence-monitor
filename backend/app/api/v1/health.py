@@ -1,4 +1,10 @@
-"""Health endpoint for the Simkuliah Presence Monitor backend."""
+"""Health endpoint for the Simkuliah Presence Monitor backend.
+
+Purpose: Expose the poller/runtime snapshot consumed by dashboards and CI.
+Data & Logic Flow: Reads the module-level poller from app.core.runtime and
+reports service identity, tick telemetry, and degradation state.
+Key Components: router, SERVICE_NAME
+"""
 
 from __future__ import annotations
 

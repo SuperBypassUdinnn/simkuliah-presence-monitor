@@ -1,0 +1,32 @@
+{
+  "contracts": [
+    {
+      "id": "backend-architecture",
+      "name": "Backend topology and boundaries",
+      "codePaths": ["backend/app/**"],
+      "docPaths": ["docs/ARCHITECTURE.md"],
+      "prohibitedStaleReferences": ["`overrides` table"]
+    },
+    {
+      "id": "api-contract",
+      "name": "REST surface matches the OpenAPI spec",
+      "codePaths": ["backend/app/api/**"],
+      "docPaths": ["docs/api/openapi.yaml"],
+      "prohibitedStaleReferences": []
+    },
+    {
+      "id": "verification-defaults",
+      "name": "Verification pipeline documented in governance",
+      "codePaths": ["scripts/verify_pipeline.py"],
+      "docPaths": ["AGENTS.md"],
+      "prohibitedStaleReferences": []
+    },
+    {
+      "id": "deployment-flow",
+      "name": "CI workflows documented in README",
+      "codePaths": [".github/workflows/**"],
+      "docPaths": ["README.md"],
+      "prohibitedStaleReferences": ["runs-on: dev"]
+    }
+  ]
+}

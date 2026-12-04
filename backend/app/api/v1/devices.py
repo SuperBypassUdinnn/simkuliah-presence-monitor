@@ -1,8 +1,12 @@
 """Device push-token registration endpoints for Firebase Cloud Messaging.
 
-The Flutter client registers its FCM token on startup (and on token rotation)
-so the backend can address it. Registration is idempotent: re-registering an
-existing token refreshes ``last_seen_at`` instead of duplicating the row.
+Purpose: Keep the FCM token registry current so the backend can address the
+owner's devices.
+Data & Logic Flow: The Flutter client registers its FCM token on startup (and
+on token rotation); requests validate the token/platform and hand off to
+DatabaseRepository. Registration is idempotent: re-registering an existing
+token refreshes ``last_seen_at`` instead of duplicating the row.
+Key Components: router, DeviceRegistration, DeviceRemoval
 """
 
 from __future__ import annotations

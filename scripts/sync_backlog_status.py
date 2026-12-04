@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""sync_backlog_status.py - Validate consistency between .planning and docs/backlog."""
+"""sync_backlog_status.py - Validate consistency between .planning and docs/backlog.
+
+Purpose: Parity gate between the planning hierarchy and task-level feature logs.
+Data & Logic Flow: Reads .planning/README.md registered plans and
+docs/backlog/features/ logs, reports orphans, status mismatches, and missing
+links; exits 1 under --check when out of sync.
+Key Components: main
+"""
 
 from __future__ import annotations
 

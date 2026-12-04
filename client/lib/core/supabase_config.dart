@@ -1,8 +1,10 @@
 /// Supabase connection credentials and initialization helper for the Flutter client.
 ///
-/// Credentials are read from environment variables (injectable at build time)
-/// so the module imports cleanly in offline/test environments. The actual
-/// `Supabase.initialize` call is deferred to [`initialize`].
+/// Purpose: Centralize the Supabase client construction used by every service.
+/// Data & Logic Flow: Credentials are read from environment variables
+/// (injectable at build time) so the module imports cleanly in offline/test
+/// environments; the actual `Supabase.initialize` call is deferred to [initialize].
+/// Key Components: SupabaseConfig
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseConfig {

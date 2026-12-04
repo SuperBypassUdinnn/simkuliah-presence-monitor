@@ -1,9 +1,11 @@
 """Simkuliah session authenticator built on ``Settings`` and ``SimkuliahClient``.
 
-Consumes the application :class:`~app.config.Settings` (for credentials) and the
-local :func:`~app.services.captcha.solve_captcha` solver, exposing a small
-session-management surface: login with CAPTCHA retry, keep-alive heartbeat,
+Purpose: Owns the authenticated Simkuliah session lifecycle for callers that
+need scraper access outside the poller.
+Data & Logic Flow: Consumes application Settings for credentials and the local
+CAPTCHA solver, then exposes login with CAPTCHA retry, a keep-alive heartbeat,
 schedule/semester fetching, and presence confirmation.
+Key Components: SimkuliahAuth
 """
 
 from __future__ import annotations
