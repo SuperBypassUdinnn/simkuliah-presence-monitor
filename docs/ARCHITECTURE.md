@@ -33,7 +33,9 @@ Data flow rules:
 - **The backend gateway is the only process that talks to Simkuliah.** The
   `AdaptivePoller` logs in, scrapes the today page and dashboard, upserts
   schedules/meetings into Supabase, evaluates the notification state machine,
-  and dispatches through `MultiDispatcher` (ntfy + FCM). The client's
+  and dispatches through `MultiDispatcher`: FCM is the primary mobile transport once its credentials
+   are configured, with ntfy serving only as the bootstrap fallback while
+   they are absent. The client's
   interactive confirmation goes through `POST /api/v1/presence/confirm`
   (same confirmer, same invariants).
 

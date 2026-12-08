@@ -38,10 +38,15 @@ def _build_poller() -> AdaptivePoller:
             password=settings.SIMKULIAH_PASSWORD,
         )
         repo = DatabaseRepository()
-        transports: list = [NtfyDispatcher()]
+        # FCM is the primary mobile transport; ntfy is the legacy bootstrap
+        # channel and only serves as the fallback while FCM credentials are
+        # absent, so a configured backend never double-delivers to a device
+        # through both the FCM push and a subscribed ntfy app.
         fcm_dispatcher = create_fcm_dispatcher(repo=repo)
         if fcm_dispatcher is not None:
-            transports.append(fcm_dispatcher)
+            transports: list = [fcm_dispatcher]
+        else:
+            transports = [NtfyDispatcher()]
         dispatcher = MultiDispatcher(transports)
     except Exception:  # noqa: BLE001 - offline/test environment
         client = MagicMock()
