@@ -68,15 +68,65 @@ void main() {
     },
   );
 
-  test('registerDeviceToken reports failure on HTTP error', () async {
+  test('registerDeviceToken retries 5xx before reporting failure', () async {
+    var attempts = 0;
     final mockClient = MockClient((request) async {
+      attempts++;
       return http.Response('server error', 500);
     });
 
-    final service = DeviceService(client: mockClient, baseUrl: backendUrl);
+    final service = DeviceService(
+      client: mockClient,
+      baseUrl: backendUrl,
+      registerRetryDelay: Duration.zero,
+    );
     final ok = await service.registerDeviceToken('fcm-token-1');
 
     expect(ok, isFalse);
+    expect(attempts, 3, reason: 'all attempts are spent on persistent 5xx');
+  });
+
+  test('registerDeviceToken retries a connection error and succeeds', () async {
+    var attempts = 0;
+    final mockClient = MockClient((request) async {
+      attempts++;
+      if (attempts == 1) {
+        // Simulates a sleeping backend dropping the first attempt.
+        throw http.ClientException('connection closed before body');
+      }
+      return http.Response(
+        jsonEncode({'code': 200, 'message': 'Device registered successfully'}),
+        200,
+      );
+    });
+
+    final service = DeviceService(
+      client: mockClient,
+      baseUrl: backendUrl,
+      registerRetryDelay: Duration.zero,
+    );
+    final ok = await service.registerDeviceToken('fcm-token-1');
+
+    expect(ok, isTrue);
+    expect(attempts, 2);
+  });
+
+  test('registerDeviceToken fails fast on 4xx without retrying', () async {
+    var attempts = 0;
+    final mockClient = MockClient((request) async {
+      attempts++;
+      return http.Response('bad request', 400);
+    });
+
+    final service = DeviceService(
+      client: mockClient,
+      baseUrl: backendUrl,
+      registerRetryDelay: Duration.zero,
+    );
+    final ok = await service.registerDeviceToken('fcm-token-1');
+
+    expect(ok, isFalse);
+    expect(attempts, 1, reason: 'client errors are permanent for this token');
   });
 
   test(
